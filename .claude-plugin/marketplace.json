@@ -1,0 +1,31 @@
+{
+  "name": "litmus-marketplace",
+  "owner": {
+    "name": "Tishan Yasiru",
+    "url": "https://github.com/itzTiru"
+  },
+  "metadata": {
+    "description": "Litmus, reality-checking for AI-generated docs",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "litmus",
+      "description": "Reality-check AI-generated documents via a 5-phase grounded adversarial pipeline. Surfaces ungrounded claims, contradicted predictions, and frame-anchoring failures.",
+      "author": {
+        "name": "Tishan Yasiru",
+        "url": "https://github.com/itzTiru"
+      },
+      "homepage": "https://github.com/itzTiru/litmus",
+      "tags": [
+        "review",
+        "adversarial",
+        "grounding",
+        "ai-safety",
+        "frame-anchoring",
+        "sycophancy"
+      ],
+      "source": "./plugins/litmus"
+    }
+  ]
+}

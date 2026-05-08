@@ -1,0 +1,8 @@
+.claude/
+.DS_Store
+litmus-reports/
+*.swp
+__pycache__/
+*.pyc
+.venv/
+node_modules/
