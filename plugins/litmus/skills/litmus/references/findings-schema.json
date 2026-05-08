@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Litmus findings output (Phase 3 lens)",
+  "description": "Each Phase 3 lens (Integrity, Accountability, Spectrum, Cascade, Escalation) emits a findings document conforming to this schema. Adapted from compound-engineering's findings-schema with autofix_class and decision_primer dropped (Litmus is single-shot, no auto-application).",
+  "type": "object",
+  "required": ["lens_name", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "lens_name": {
+      "type": "string",
+      "enum": ["integrity", "accountability", "spectrum", "cascade", "escalation"]
+    },
+    "coverage_note": {
+      "type": "string",
+      "description": "One line on what the lens looked at and any limits, e.g. 'reviewed 12 numeric claims against citations.json; 3 had no matching citation entry'."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "severity", "section", "why_it_matters", "finding_type", "confidence", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short imperative title describing the issue. Max ~12 words."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"],
+            "description": "P0 = blocks the proposal. P1 = important. P2 = worth-noting. P3 = low-signal. Do NOT use 'high/medium/low/critical', translate to P-tier at emit time."
+          },
+          "section": {
+            "type": "string",
+            "description": "Where in the doc this issue is rooted (section heading or paragraph reference)."
+          },
+          "why_it_matters": {
+            "type": "string",
+            "description": "Lead with observable consequence ('Implementers will...', 'On-call will...', 'Cost will...'). 2-4 sentences. Cite doc quotes as supporting evidence after the consequence is named, not as the opening framing."
+          },
+          "finding_type": {
+            "type": "string",
+            "enum": ["error", "omission"],
+            "description": "error = something the doc says that is wrong. omission = something the doc forgot to say."
+          },
+          "confidence": {
+            "type": "integer",
+            "enum": [0, 50, 75, 100],
+            "description": "Discrete behavioral anchor. 0/25 = suppress (do not emit). 50 = advisory; verified real, won't break anything concrete, routes to FYI. 75 = actionable; names a concrete downstream consequence a reader or implementer will hit. 100 = airtight; evidence directly confirms the consequence will occur. Strength-of-argument concerns do NOT meet 75, they are at most 50."
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "description": "At least one item. Verbatim quotes from the doc OR atom_ids from atoms.json OR atom_id references from citations.json. Findings without evidence are invalid. ≥95% confidence guard applies to any external source cited here.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggested_fix": {
+            "type": "string",
+            "description": "Optional. One concrete recommendation. Single committed action, no menus of alternatives ('option (a) or (b) or (c)' is invalid; choose one). For Litmus, suggested_fix is typically deferred to the human reviewer, so omit unless the fix is mechanically derivable from the citation table or doc itself."
+          },
+          "linked_atom_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^A[0-9]{3,}$" },
+            "description": "Atoms this finding is rooted in. Used by the synthesizer for cross-referencing."
+          },
+          "linked_citation_atom_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^A[0-9]{3,}$" },
+            "description": "Atoms whose citation status (CONTRADICTED, UNGROUNDED) is the basis for this finding. Required when finding_type is 'error' and evidence comes from the citation table."
+          }
+        }
+      }
+    },
+    "residual_risks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form observations that did not meet anchor 50 but the lens wants on record. Surfaces in an audit-only section of the report."
+    }
+  }
+}

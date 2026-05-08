@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Litmus atoms output (Phase 0)",
+  "description": "Atomic propositions extracted from the input document. The orchestrator persists this as atoms.json and feeds derived slices to Phase 1 (problem atoms only) and Phase 2 (numeric/prediction atoms emphasized).",
+  "type": "object",
+  "required": ["doc_classification", "atoms"],
+  "additionalProperties": false,
+  "properties": {
+    "doc_classification": {
+      "type": "string",
+      "enum": ["architecture", "rfc", "spec", "plan", "research-proposal", "other"],
+      "description": "Document type, gates Phase 3 lens activation."
+    },
+    "classification_rationale": {
+      "type": "string",
+      "description": "One-sentence reason for the classification (cites doc structure or content signals)."
+    },
+    "atoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["atom_id", "claim_text", "claim_type", "location", "load_bearing_score"],
+        "additionalProperties": false,
+        "properties": {
+          "atom_id": {
+            "type": "string",
+            "pattern": "^A[0-9]{3,}$",
+            "description": "Unique identifier, format A001, A002, ..."
+          },
+          "claim_text": {
+            "type": "string",
+            "description": "The atomic proposition, rewritten to be neutral and free of solution bias. For problem-type atoms, this MUST NOT name a proposed solution. Example: 'the system experiences scaling pressure' (problem) vs 'we need microservices' (solution)."
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": ["problem", "solution", "assumption", "prediction", "numeric"],
+            "description": "What kind of claim this is. problem = stated need/pain. solution = chosen approach. assumption = something the doc treats as given. prediction = forward-looking statement (X will happen, Y will scale to Z). numeric = any quantitative claim regardless of direction."
+          },
+          "location": {
+            "type": "string",
+            "description": "Where in the doc this claim appears, section heading or quoted phrase that lets a human find it."
+          },
+          "load_bearing_score": {
+            "type": "integer",
+            "enum": [1, 2, 3],
+            "description": "How load-bearing this atom is for the doc's argument. 1 = nice-to-have detail. 2 = supports a major argument. 3 = if this atom is false, the whole proposal collapses."
+          },
+          "verbatim_quote": {
+            "type": "string",
+            "description": "Optional. The original phrasing from the doc if substantially different from claim_text. Used as evidence in lens findings."
+          }
+        }
+      }
+    }
+  }
+}

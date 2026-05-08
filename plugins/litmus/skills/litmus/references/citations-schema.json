@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Litmus citations output (Phase 2)",
+  "description": "Per-atom grounding results. Every atom that is a numeric, prediction, or load_bearing_score >= 2 problem/solution/assumption MUST have an entry. UNGROUNDED is a finding, not an absence, it must appear in the citations list.",
+  "type": "object",
+  "required": ["citations"],
+  "additionalProperties": false,
+  "properties": {
+    "exa_unavailable": {
+      "type": "boolean",
+      "description": "If true, Phase 2 aborted because the exa MCP server was unreachable. citations will be empty. The orchestrator surfaces this as a fatal error and aborts the pipeline."
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["atom_id", "status", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "atom_id": {
+            "type": "string",
+            "pattern": "^A[0-9]{3,}$",
+            "description": "Matches an atom_id from atoms.json."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["GROUNDED", "CONTRADICTED", "UNGROUNDED", "UNFALSIFIABLE"],
+            "description": "GROUNDED = external source supports the claim. CONTRADICTED = external source disputes the claim with specifics. UNGROUNDED = searched, found nothing that confirms or denies. UNFALSIFIABLE = the claim is not the kind of thing that admits empirical check (e.g. value judgements)."
+          },
+          "confidence": {
+            "type": "integer",
+            "enum": [0, 50, 75, 100],
+            "description": "Discrete behavioral anchor. 0 = suppress (don't emit). 50 = advisory; pattern-matched but not verified. 75 = verified with specifics; the named source directly addresses this claim. 100 = airtight; multiple independent sources confirm with quantitative specifics. ≥95% confidence guard: never cite a source you cannot verify exists."
+          },
+          "sources": {
+            "type": "array",
+            "description": "For GROUNDED and CONTRADICTED, at least one source is required. For UNGROUNDED and UNFALSIFIABLE, sources may be empty.",
+            "items": {
+              "type": "object",
+              "required": ["url", "quote"],
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Source URL (returned by exa)."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Page or document title."
+                },
+                "quote": {
+                  "type": "string",
+                  "description": "Verbatim excerpt that supports the status. ≤300 characters. If you cannot quote the source directly, do NOT cite it."
+                },
+                "published_date": {
+                  "type": "string",
+                  "description": "If available."
+                }
+              }
+            }
+          },
+          "rationale": {
+            "type": "string",
+            "description": "One- to three-sentence explanation of why this status was assigned given the sources. For UNGROUNDED, explain what was searched."
+          },
+          "search_queries": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The actual queries used. Recorded for auditability."
+          }
+        }
+      }
+    }
+  }
+}
