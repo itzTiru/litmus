@@ -1,6 +1,6 @@
 ---
 name: litmus
-description: "Reality-check an AI-generated document by running a five-phase pipeline: atomize → re-derive → ground (via exa MCP) → attack (5 orthogonal lenses) → score sycophancy → synthesize. Surfaces ungrounded claims, contradicted predictions, missing alternatives, and frame-anchoring failures. Use when the user wants a doc audited against external reality rather than internal consistency. Usage: /litmus path/to/doc.md"
+description: "Reality-check an AI-generated document by running a five-phase pipeline: atomize → re-derive → ground (via Claude's inbuilt exa) → attack (5 orthogonal lenses) → score sycophancy → synthesize. Surfaces ungrounded claims, contradicted predictions, missing alternatives, and frame-anchoring failures. Use when the user wants a doc audited against external reality rather than internal consistency. Usage: /litmus path/to/doc.md"
 argument-hint: "<path/to/doc.md>"
 allowed-tools: Read, Bash, Glob, Grep
 ---
@@ -58,7 +58,7 @@ Persist the returned markdown as `$OUTDIR/independent-design.md`.
 
 Tell the user: "Phase 1 complete. Independent design (problem-only, doc-blind) saved."
 
-## Phase 2, Ground (requires exa MCP)
+## Phase 2, Ground (uses Claude's inbuilt exa)
 
 Dispatch `litmus-grounder`. Prompt slots:
 
@@ -68,15 +68,18 @@ Dispatch `litmus-grounder`. Prompt slots:
 
 Parse the returned JSON.
 
-**Check the `exa_unavailable` flag.** If it is `true`, the user does not have the exa MCP server reachable. Abort the pipeline with a clear message:
+**Check the `exa_unavailable` flag.** If it is `true`, Claude's inbuilt exa is not reachable in this session. This usually means the user is on a Claude Code build that does not ship with bundled exa tools. Abort the pipeline with a clear message:
 
 ```
-Litmus Phase 2 (grounding) requires the exa MCP server, which is not reachable
-in this session. Install it with:
+Litmus Phase 2 (grounding) requires Claude's inbuilt exa
+(mcp__claude_ai_Exa_2__*), which is not reachable in this session.
 
-  claude mcp add --transport http exa "<your exa endpoint>"
+This usually means you are on a Claude Code build without bundled exa.
+The plugin does not fall back to a locally-configured exa MCP, because
+that would bill against your personal API key without explicit consent.
 
-(See https://docs.exa.ai for setup.) Then re-run /litmus <path>.
+If you have a local exa MCP and want to allow Litmus to use it for this
+run, tell me explicitly: "use my local exa for Litmus once".
 
 Litmus aborted before grounding. Partial artifacts available at:
   <$OUTDIR>/atoms.json
@@ -178,4 +181,5 @@ Tell the user the absolute path to `$OUTDIR/report.html` and a one-line summary 
 - **Schema validation is load-bearing.** A malformed Phase 0 corrupts every downstream phase. If you cannot parse a phase's output as JSON, abort with a clear error rather than guessing.
 - **Each phase's success or failure is visible to the user.** Print one line per phase so they can see progress.
 - **You are not a reviewer.** You orchestrate. The subagents produce content; you persist artifacts and dispatch the next phase.
-- **Do not invoke other Claude Code skills.** Litmus is self-contained; the only external dependency is the exa MCP server for Phase 2.
+- **Do not invoke other Claude Code skills.** Litmus is self-contained; the only external dependency is Claude's inbuilt exa for Phase 2.
+- **Never call the user's local `mcp__exa__*` tools.** Litmus uses Claude's inbuilt exa (`mcp__claude_ai_Exa_2__*`) only. The local exa MCP routes through the user's personal API key, which is out-of-scope for this plugin unless the user explicitly grants per-run permission.

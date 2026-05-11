@@ -30,7 +30,7 @@ The five questions worth asking of any adversarial-review tool:
 
 | Tool | 1 grounding | 2 re-derive | 3 anchors | 4 orthogonality | 5 HTML report |
 |---|---|---|---|---|---|
-| Litmus | yes (exa MCP, ≥95% guard) | yes (Phase 1, doc-blind) | yes (0, 50, 75, 100, behavioral) | yes (5 lens contracts) | yes (Python stdlib renderer) |
+| Litmus | yes (Claude inbuilt exa, ≥95% guard) | yes (Phase 1, doc-blind) | yes (0, 50, 75, 100, behavioral) | yes (5 lens contracts) | yes (Python stdlib renderer) |
 | EveryInc compound-engineering | no | no (personas see the doc) | yes (the design Litmus borrows) | partial (suppress conditions, not lens-orthogonal) | no (markdown only) |
 | PlanExe premise-attack | no | no (lenses receive the plan) | partial (≥95% citation, no anchor enum) | yes (5 orthogonal lenses) | no (JSON only) |
 | arch-review-assistant | no | no | no (continuous confidence) | partial (domain-separated, no formal contracts) | no (markdown) |
@@ -119,8 +119,8 @@ Litmus's contribution is the combination, not any single piece:
    doc says from *how* it argues.
 2. Doc-blind independent re-derivation. Produces a comparison baseline
    that is structurally impossible to anchor on the doc.
-3. Mandatory external grounding via exa MCP. The wedge no prior tool
-   closes.
+3. Mandatory external grounding via Claude's inbuilt exa. The wedge no
+   prior tool closes.
 4. Five orthogonal PlanExe-style lenses. Borrowed from PlanExe, with
    the orthogonality contract enforced by suppress conditions in each
    persona file.

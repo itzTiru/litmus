@@ -41,7 +41,7 @@ Phase 1: Re-derive         -> independent-design.md
     |
     v
 Phase 2: Ground            -> citations.json
-  (via exa MCP, required)
+  (via Claude's inbuilt exa, required)
     |
     v
 Phase 3: Attack            -> lenses/*.json
@@ -109,8 +109,8 @@ with explicit instructions not to ask for or speculate about the source.
 
 The novel piece. For every numeric atom, prediction atom, and
 load-bearing problem/solution/assumption atom, the grounder runs
-semantic web searches via the exa MCP server and assigns one of four
-statuses:
+semantic web searches via Claude's inbuilt exa
+(`mcp__claude_ai_Exa_2__*`) and assigns one of four statuses:
 
 - `GROUNDED`: external source supports the claim with a verbatim quote.
 - `CONTRADICTED`: external source disputes the claim with specifics.
@@ -126,11 +126,19 @@ External grounding turns "the doc says X" into "the doc says X, and here
 is what the world says about X". UNGROUNDED is a finding, not a passing
 grade; it surfaces every claim the doc made without external support.
 
-**Why exa MCP, not the built-in WebSearch.** Exa is a semantic search
+**Why exa, not the built-in WebSearch.** Exa is a semantic search
 engine; its results are stronger for technical claims and for finding
-benchmark data. Litmus requires exa; the grounder aborts cleanly with an
-actionable error if exa is not reachable. This is a deliberate quality
-choice over installability.
+benchmark data. Litmus uses Claude's inbuilt exa
+(`mcp__claude_ai_Exa_2__*`), which ships with Claude.ai sessions. The
+grounder aborts cleanly with an actionable error if those tools are
+not reachable.
+
+**Why not the user's local exa MCP.** A locally-configured exa MCP
+(`mcp__exa__*`) routes through the user's personal API key. The plugin
+treats that as out-of-scope: running a pipeline that bills against
+someone's personal key without explicit per-run consent is the wrong
+default. The grounder's tool allowlist excludes the local exa MCP, and
+the persona explicitly forbids falling back to it.
 
 **The ≥95% confidence guard.** Borrowed verbatim from PlanExe: "if
 you're not ≥95% sure a source exists with the content you claim, omit

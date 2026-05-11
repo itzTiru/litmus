@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "litmus",
   "version": "0.1.0",
-  "description": "Reality-check AI-generated documents. Runs a five-phase pipeline (atomize → re-derive → ground → attack → score sycophancy → synthesize) that breaks frame-anchoring by structural force. Requires the exa MCP server for Phase 2 grounding. Produces evidence-first reports; no verdict line.",
+  "description": "Reality-check AI-generated documents. Runs a five-phase pipeline (atomize → re-derive → ground → attack → score sycophancy → synthesize) that breaks frame-anchoring by structural force. Uses Claude's inbuilt exa for Phase 2 grounding; does not call the user's local exa MCP. Produces evidence-first reports; no verdict line.",
   "author": {
     "name": "Tishan Yasiru",
     "url": "https://github.com/itzTiru"

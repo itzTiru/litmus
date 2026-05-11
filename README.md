@@ -6,9 +6,9 @@ Litmus is a Claude Code plugin. Given an architecture doc, RFC, spec, or
 plan, it runs a five-phase pipeline that breaks frame-anchoring by
 structural force: it atomizes the doc's claims, re-derives the design
 from the problem statement alone (without seeing the source), grounds
-every load-bearing claim against the web via the exa MCP server, attacks
-the doc through five orthogonal critic lenses, scores the critics for
-sycophancy, and emits an evidence-first report.
+every load-bearing claim against the web via Claude's inbuilt exa,
+attacks the doc through five orthogonal critic lenses, scores the
+critics for sycophancy, and emits an evidence-first report.
 
 There is no verdict line. Humans own the call.
 
@@ -41,15 +41,15 @@ for the full comparison.
 
 Litmus is pre-publish. Install from source while it's still early.
 
-**Prerequisite.** Litmus requires the exa MCP server. Phase 2 grounding
-depends on it, and the grounder aborts the pipeline with an actionable
-message if exa is not reachable.
+**Prerequisite.** Litmus requires Claude's inbuilt exa
+(`mcp__claude_ai_Exa_2__*`), which ships with Claude.ai sessions. The
+grounder aborts the pipeline with an actionable message if those tools
+are not reachable.
 
-```sh
-claude mcp add --transport http exa "<your exa endpoint>"
-```
-
-See [exa.ai docs](https://docs.exa.ai) for setup.
+Litmus does NOT use a locally-installed exa MCP server. If you have one
+configured (`mcp__exa__*`), Litmus will not call it: that path bills
+against your personal API key, which the plugin treats as out-of-scope
+without explicit per-run permission.
 
 **Install Litmus from this repo:**
 
@@ -102,10 +102,10 @@ The five phases, in order:
    `problem`-tagged atoms. The source doc is intentionally withheld
    from its prompt. It produces a fresh design with three ranked
    alternatives (including a do-nothing baseline).
-3. **Ground.** For each load-bearing claim, searches the web via the
-   exa MCP server and assigns one of `GROUNDED`, `CONTRADICTED`,
-   `UNGROUNDED`, `UNFALSIFIABLE`. `UNGROUNDED` is a finding, not a
-   passing grade.
+3. **Ground.** For each load-bearing claim, searches the web via
+   Claude's inbuilt exa (`mcp__claude_ai_Exa_2__*`) and assigns one of
+   `GROUNDED`, `CONTRADICTED`, `UNGROUNDED`, `UNFALSIFIABLE`.
+   `UNGROUNDED` is a finding, not a passing grade.
 4. **Attack.** Five orthogonal critic lenses run in parallel
    (Integrity, Accountability, Spectrum, Cascade, Escalation). Each
    declares the other four's territories as out-of-scope. Each finding

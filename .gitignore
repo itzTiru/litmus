@@ -1,6 +1,7 @@
 .claude/
 .DS_Store
 litmus-reports/
+TEST/
 *.swp
 __pycache__/
 *.pyc

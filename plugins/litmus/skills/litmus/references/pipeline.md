@@ -49,7 +49,7 @@ This is the seed for Phase 1's frame-break. If problem atoms leak the solution, 
 ## Phase 2, Ground
 
 **Subagent:** `litmus-grounder`
-**Required MCP:** `exa` (tools `mcp__exa__web_search_exa`, `mcp__exa__get_code_context_exa`, `mcp__exa__crawling_exa`)
+**Required tools:** Claude's inbuilt exa (`mcp__claude_ai_Exa_2__web_search_exa`, `mcp__claude_ai_Exa_2__get_code_context_exa`, `mcp__claude_ai_Exa_2__crawling_exa`). These ship with Claude.ai sessions. The user's locally-configured exa MCP (`mcp__exa__*`) is NOT used by Litmus, even when present, because it would bill the user's personal API key without explicit consent.
 **Inputs to subagent:** full `atoms.json`
 **Output artifact:** `citations.json` (validated against `citations-schema.json`)
 
@@ -57,7 +57,7 @@ This is the seed for Phase 1's frame-break. If problem atoms leak the solution, 
 
 **First action of subagent:** verify exa availability. Pseudocode:
 ```
-if mcp__exa__web_search_exa not available:
+if mcp__claude_ai_Exa_2__web_search_exa not available:
     return {"exa_unavailable": true, "citations": []}
 ```
 
@@ -71,8 +71,8 @@ The orchestrator checks `exa_unavailable` and aborts the pipeline if true, surfa
 
 For each grounded atom:
 1. Construct 1-3 search queries from the claim_text.
-2. Use `mcp__exa__web_search_exa` for broad lookup; follow with `mcp__exa__crawling_exa` on top results to extract quotable excerpts.
-3. For code/technical claims, also try `mcp__exa__get_code_context_exa`.
+2. Use `mcp__claude_ai_Exa_2__web_search_exa` for broad lookup; follow with `mcp__claude_ai_Exa_2__crawling_exa` on top results to extract quotable excerpts.
+3. For code/technical claims, also try `mcp__claude_ai_Exa_2__get_code_context_exa`.
 4. Decide status:
    - GROUNDED: ≥1 source directly supports the claim with a verbatim quote.
    - CONTRADICTED: ≥1 source directly disputes the claim with specifics (numbers, named failure modes).
